@@ -61,14 +61,21 @@ class DetectionOnDemandConnector(BaseConnector):
         if parameter is not None:
             try:
                 if not float(parameter).is_integer():
-                    return action_result.set_status(phantom.APP_ERROR, f"Please provide a valid integer value in the {key}"), None
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Please provide a valid integer value in the {key}"
+                    ), None
 
                 parameter = int(parameter)
             except:
-                return action_result.set_status(phantom.APP_ERROR, f"Please provide a valid integer value in the {key}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR, f"Please provide a valid integer value in the {key}"
+                ), None
 
             if parameter < 0:
-                return action_result.set_status(phantom.APP_ERROR, f"Please provide a valid non-negative integer value in the {key}"), None
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Please provide a valid non-negative integer value in the {key}",
+                ), None
 
         return phantom.APP_SUCCESS, parameter
 
@@ -83,7 +90,9 @@ class DetectionOnDemandConnector(BaseConnector):
             if input_str and self._python_version == 2:
                 input_str = UnicodeDammit(input_str).unicode_markup.encode("utf-8")
         except:
-            self.debug_print("Error occurred while handling python 2to3 compatibility for the input string")
+            self.debug_print(
+                "Error occurred while handling python 2to3 compatibility for the input string"
+            )
 
         return input_str
 
@@ -131,7 +140,10 @@ class DetectionOnDemandConnector(BaseConnector):
             return RetVal(phantom.APP_SUCCESS, {})
 
         return RetVal(
-            action_result.set_status(phantom.APP_ERROR, f"Status Code: {response.status_code}. Empty response and no information in the header"),
+            action_result.set_status(
+                phantom.APP_ERROR,
+                f"Status Code: {response.status_code}. Empty response and no information in the header",
+            ),
             None,
         )
 
@@ -164,18 +176,27 @@ class DetectionOnDemandConnector(BaseConnector):
             resp_json = r.json()
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Unable to parse JSON response: {err}"), None)
+            return RetVal(
+                action_result.set_status(
+                    phantom.APP_ERROR, f"Unable to parse JSON response: {err}"
+                ),
+                None,
+            )
 
         # Please specify the status codes here
         if 200 <= r.status_code < 399:
             return RetVal(phantom.APP_SUCCESS, resp_json)
 
         if isinstance(resp_json, dict) and resp_json.get("message"):
-            message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, resp_json.get("message", ""))
+            message = "Error from server. Status Code: {} Data from server: {}".format(
+                r.status_code, resp_json.get("message", "")
+            )
             return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
         # You should process the error returned in the json
-        message = "Error from server. Status Code: {} Data from server: {}".format(r.status_code, r.text.replace("{", "{{").replace("}", "}}"))
+        message = "Error from server. Status Code: {} Data from server: {}".format(
+            r.status_code, r.text.replace("{", "{{").replace("}", "}}")
+        )
 
         return RetVal(action_result.set_status(phantom.APP_ERROR, message), None)
 
@@ -220,7 +241,9 @@ class DetectionOnDemandConnector(BaseConnector):
         try:
             request_func = getattr(requests, method)
         except AttributeError:
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Invalid method: {method}"), resp_json
+            )
 
         # Create a URL to connect to
         url = self._base_url + endpoint
@@ -229,7 +252,10 @@ class DetectionOnDemandConnector(BaseConnector):
             r = request_func(url, verify=config.get("verify_server_cert", True), **kwargs)
         except Exception as e:
             err = self._get_error_message_from_exception(e)
-            return RetVal(action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server: {err}"), resp_json)
+            return RetVal(
+                action_result.set_status(phantom.APP_ERROR, f"Error Connecting to server: {err}"),
+                resp_json,
+            )
 
         return self._process_response(r, action_result)
 
@@ -244,9 +270,18 @@ class DetectionOnDemandConnector(BaseConnector):
 
         self.save_progress("Checking connectivity by fetching API health")
         # make rest call
-        ret_val, response = self._make_rest_call(DOD_HEALTH_ENDPOINT, action_result, params=None, headers={DOD_API_AUTH_HEADER: self._api_token})
+        ret_val, response = self._make_rest_call(
+            DOD_HEALTH_ENDPOINT,
+            action_result,
+            params=None,
+            headers={DOD_API_AUTH_HEADER: self._api_token},
+        )
 
-        if not phantom.is_fail(ret_val) and response["status"] == "success" and response["service_status"] == "RUNNING":
+        if (
+            not phantom.is_fail(ret_val)
+            and response["status"] == "success"
+            and response["service_status"] == "RUNNING"
+        ):
             # Return success
             self.save_progress("Test Connectivity Passed")
             return action_result.set_status(phantom.APP_SUCCESS)
@@ -289,7 +324,12 @@ class DetectionOnDemandConnector(BaseConnector):
             data["param"] = command_param
         # make rest call
         ret_val, response = self._make_rest_call(
-            DOD_FILES_ENDPOINT, action_result, method="post", files=files, data=data, headers={DOD_API_AUTH_HEADER: self._api_token}
+            DOD_FILES_ENDPOINT,
+            action_result,
+            method="post",
+            files=files,
+            data=data,
+            headers={DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(ret_val):
@@ -315,7 +355,12 @@ class DetectionOnDemandConnector(BaseConnector):
 
         # make rest call
         ret_val, response = self._make_rest_call(
-            "/urls", action_result, method="post", files=urls, data=None, headers={DOD_API_AUTH_HEADER: self._api_token}
+            "/urls",
+            action_result,
+            method="post",
+            files=urls,
+            data=None,
+            headers={DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(ret_val):
@@ -339,7 +384,10 @@ class DetectionOnDemandConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         hash_ret_val, hash_response = self._make_rest_call(
-            f"{DOD_HASHES_ENDPOINT}/{md5_hash}", action_result, params={}, headers={DOD_API_AUTH_HEADER: self._api_token}
+            f"{DOD_HASHES_ENDPOINT}/{md5_hash}",
+            action_result,
+            params={},
+            headers={DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(hash_ret_val):
@@ -373,20 +421,27 @@ class DetectionOnDemandConnector(BaseConnector):
 
         # Integer Validation for 'poll_attempts' parameter
         poll_attempts = param["poll_attempts"]
-        ret_val, poll_attempts = self._validate_integer(action_result, poll_attempts, POLL_ATTEMPTS_KEY)
+        ret_val, poll_attempts = self._validate_integer(
+            action_result, poll_attempts, POLL_ATTEMPTS_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Integer Validation for 'poll_interval' parameter
         poll_interval = param["poll_interval"]
-        ret_val, poll_interval = self._validate_integer(action_result, poll_interval, POLL_INTERVAL_KEY)
+        ret_val, poll_interval = self._validate_integer(
+            action_result, poll_interval, POLL_INTERVAL_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         while attempt <= poll_attempts:
             self.save_progress(f"Polling attempt {attempt} of {poll_attempts}")
             report_ret_val, report_response = self._make_rest_call(
-                f"{DOD_REPORTS_ENDPOINT}/{report_id}", action_result, params={"extended": True}, headers={DOD_API_AUTH_HEADER: self._api_token}
+                f"{DOD_REPORTS_ENDPOINT}/{report_id}",
+                action_result,
+                params={"extended": True},
+                headers={DOD_API_AUTH_HEADER: self._api_token},
             )
             if phantom.is_fail(report_ret_val):
                 return report_ret_val
@@ -447,7 +502,10 @@ class DetectionOnDemandConnector(BaseConnector):
         try:
             self._python_version = int(sys.version_info[0])
         except:
-            return self.set_status(phantom.APP_ERROR, "Error occurred while getting the Phantom server's Python major version.")
+            return self.set_status(
+                phantom.APP_ERROR,
+                "Error occurred while getting the Phantom server's Python major version.",
+            )
 
         # get the asset config
         config = self.get_config()

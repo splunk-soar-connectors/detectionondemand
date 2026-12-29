@@ -22,7 +22,11 @@ CONNECTOR = Path(__file__).resolve().parents[1] / "detectionondemand_connector.p
 def _load_report_id_validator():
     source = CONNECTOR.read_text()
     tree = ast.parse(source)
-    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_canonical_report_id")
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_canonical_report_id"
+    )
     namespace = {"uuid": uuid}
     exec(compile(ast.Module(body=[function], type_ignores=[]), str(CONNECTOR), "exec"), namespace)
     return namespace["_canonical_report_id"]
