@@ -31,7 +31,7 @@ from phantom.base_connector import BaseConnector
 from phantom.vault import Vault
 
 # Usage of the consts file is recommended
-from detectionondemand_consts import *
+import detectionondemand_consts as consts
 
 
 class RetVal(tuple):
@@ -108,30 +108,30 @@ class DetectionOnDemandConnector(BaseConnector):
                     error_code = e.args[0]
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
-                    error_code = ERR_CODE_MSG
+                    error_code = consts.ERR_CODE_MSG
                     error_msg = e.args[0]
             else:
-                error_code = ERR_CODE_MSG
-                error_msg = ERR_MSG_UNAVAILABLE
+                error_code = consts.ERR_CODE_MSG
+                error_msg = consts.ERR_MSG_UNAVAILABLE
         except:
-            error_code = ERR_CODE_MSG
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_code = consts.ERR_CODE_MSG
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
             error_msg = self._handle_py_ver_compat_for_input_str(error_msg)
         except TypeError:
-            error_msg = TYPE_ERR_MSG
+            error_msg = consts.TYPE_ERR_MSG
         except:
-            error_msg = ERR_MSG_UNAVAILABLE
+            error_msg = consts.ERR_MSG_UNAVAILABLE
 
         try:
-            if error_code in ERR_CODE_MSG:
+            if error_code in consts.ERR_CODE_MSG:
                 error_text = f"Error Message: {error_msg}"
             else:
                 error_text = f"Error Code: {error_code}. Error Message: {error_msg}"
         except:
             self.debug_print("Error occurred while parsing error message")
-            error_text = PARSE_ERR_MSG
+            error_text = consts.PARSE_ERR_MSG
 
         return error_text
 
@@ -271,10 +271,10 @@ class DetectionOnDemandConnector(BaseConnector):
         self.save_progress("Checking connectivity by fetching API health")
         # make rest call
         ret_val, response = self._make_rest_call(
-            DOD_HEALTH_ENDPOINT,
+            consts.DOD_HEALTH_ENDPOINT,
             action_result,
             params=None,
-            headers={DOD_API_AUTH_HEADER: self._api_token},
+            headers={consts.DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if (
@@ -324,12 +324,12 @@ class DetectionOnDemandConnector(BaseConnector):
             data["param"] = command_param
         # make rest call
         ret_val, response = self._make_rest_call(
-            DOD_FILES_ENDPOINT,
+            consts.DOD_FILES_ENDPOINT,
             action_result,
             method="post",
             files=files,
             data=data,
-            headers={DOD_API_AUTH_HEADER: self._api_token},
+            headers={consts.DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(ret_val):
@@ -360,7 +360,7 @@ class DetectionOnDemandConnector(BaseConnector):
             method="post",
             files=urls,
             data=None,
-            headers={DOD_API_AUTH_HEADER: self._api_token},
+            headers={consts.DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(ret_val):
@@ -384,10 +384,10 @@ class DetectionOnDemandConnector(BaseConnector):
         # optional_parameter = param.get('optional_parameter', 'default_value')
 
         hash_ret_val, hash_response = self._make_rest_call(
-            f"{DOD_HASHES_ENDPOINT}/{md5_hash}",
+            f"{consts.DOD_HASHES_ENDPOINT}/{md5_hash}",
             action_result,
             params={},
-            headers={DOD_API_AUTH_HEADER: self._api_token},
+            headers={consts.DOD_API_AUTH_HEADER: self._api_token},
         )
 
         if phantom.is_fail(hash_ret_val):
@@ -415,14 +415,16 @@ class DetectionOnDemandConnector(BaseConnector):
             return action_result.set_status(phantom.APP_ERROR, "Report ID must be a canonical UUID")
         # Integer Validation for 'presigned_url_expiry' parameter
         expiry = param["presigned_url_expiry"]
-        ret_val, expiry = self._validate_integer(action_result, expiry, PRESIGNED_URL_EXPIRY_KEY)
+        ret_val, expiry = self._validate_integer(
+            action_result, expiry, consts.PRESIGNED_URL_EXPIRY_KEY
+        )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
 
         # Integer Validation for 'poll_attempts' parameter
         poll_attempts = param["poll_attempts"]
         ret_val, poll_attempts = self._validate_integer(
-            action_result, poll_attempts, POLL_ATTEMPTS_KEY
+            action_result, poll_attempts, consts.POLL_ATTEMPTS_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -430,7 +432,7 @@ class DetectionOnDemandConnector(BaseConnector):
         # Integer Validation for 'poll_interval' parameter
         poll_interval = param["poll_interval"]
         ret_val, poll_interval = self._validate_integer(
-            action_result, poll_interval, POLL_INTERVAL_KEY
+            action_result, poll_interval, consts.POLL_INTERVAL_KEY
         )
         if phantom.is_fail(ret_val):
             return action_result.get_status()
@@ -438,20 +440,20 @@ class DetectionOnDemandConnector(BaseConnector):
         while attempt <= poll_attempts:
             self.save_progress(f"Polling attempt {attempt} of {poll_attempts}")
             report_ret_val, report_response = self._make_rest_call(
-                f"{DOD_REPORTS_ENDPOINT}/{report_id}",
+                f"{consts.DOD_REPORTS_ENDPOINT}/{report_id}",
                 action_result,
                 params={"extended": True},
-                headers={DOD_API_AUTH_HEADER: self._api_token},
+                headers={consts.DOD_API_AUTH_HEADER: self._api_token},
             )
             if phantom.is_fail(report_ret_val):
                 return report_ret_val
             self.debug_print(report_response)
             if report_response.get("overall_status") == "DONE":
                 url_ret_val, url_response = self._make_rest_call(
-                    f"{DOD_PRESIGNED_URL_ENDPOINT}/{report_id}",
+                    f"{consts.DOD_PRESIGNED_URL_ENDPOINT}/{report_id}",
                     action_result,
                     params={"expiry": expiry},
-                    headers={DOD_API_AUTH_HEADER: self._api_token},
+                    headers={consts.DOD_API_AUTH_HEADER: self._api_token},
                 )
                 if phantom.is_fail(url_ret_val):
                     self.debug_print(url_response)
