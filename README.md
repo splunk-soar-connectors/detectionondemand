@@ -4,7 +4,7 @@ Publisher: FireEye <br>
 Connector Version: 3.0.0 <br>
 Product Vendor: FireEye <br>
 Product Name: Detection on Demand <br>
-Minimum Product Version: 4.8.24304
+Minimum Product Version: 7.0.0
 
 This app integrates with FireEye's Detection on Demand service to identify malicious files and hashes
 
