@@ -1,7 +1,7 @@
 # Detection on Demand
 
 Publisher: FireEye <br>
-Connector Version: 3.0.0 <br>
+Connector Version: 3.0.1 <br>
 Product Vendor: FireEye <br>
 Product Name: Detection on Demand <br>
 Minimum Product Version: 7.0.0
