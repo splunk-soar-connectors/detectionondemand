@@ -35,7 +35,7 @@ def _load_report_id_validator():
 class ReportIdValidationTests(unittest.TestCase):
     def test_accepts_canonical_uuid(self):
         value = str(uuid.UUID(int=1))
-        self.assertEqual(_load_report_id_validator()(value), value)
+        assert _load_report_id_validator()(value) == value
 
     def test_rejects_path_and_noncanonical_uuid_values(self):
         validator = _load_report_id_validator()
