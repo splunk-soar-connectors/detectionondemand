@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# File: detectionondemand_connector.py
+# This source file is detectionondemand_connector.py.
 #
 # Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0.txt)
 #
@@ -381,7 +381,6 @@ class DetectionOnDemandConnector(BaseConnector):
         md5_hash = param["md5_hash"]
 
         # Optional values should use the .get() function
-        # optional_parameter = param.get('optional_parameter', 'default_value')
 
         hash_ret_val, hash_response = self._make_rest_call(
             f"{consts.DOD_HASHES_ENDPOINT}/{md5_hash}",
@@ -397,8 +396,6 @@ class DetectionOnDemandConnector(BaseConnector):
         action_result.add_data(hash_response)
 
         # Add a dictionary that is made up of the most important values from data into the summary
-        # summary = action_result.update_summary({})
-        # summary["is_malicious"] = hash_response["is_malicious"]
 
         return action_result.set_status(phantom.APP_SUCCESS)
 
